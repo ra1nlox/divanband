@@ -10,3 +10,8 @@ tests/
 
 # Noise
 compile_commands.json
+
+# Emacs temp files
+\#*\#
+*~
+.#*
