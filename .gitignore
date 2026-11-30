@@ -7,3 +7,6 @@ build/
 
 # Local tests
 tests/
+
+# Noise
+compile_commands.json
