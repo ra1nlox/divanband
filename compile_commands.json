@@ -1,0 +1,20 @@
+[
+  {
+    "file": "divan.h",
+    "arguments": [
+      "/usr/bin/cc",
+      "-Wall",
+      "-Wextra",
+      "-Wpedantic",
+      "-DDIVAN_IMPLEMENTATION",
+      "-x",
+      "c",
+      "-c",
+      "-o",
+      "build/divan.o",
+      "divan.h"
+    ],
+    "directory": "/home/artemis/stuff/coding/c/divanband",
+    "output": "build/divan.o"
+  }
+]
