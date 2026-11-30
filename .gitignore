@@ -1,2 +1,9 @@
+# build
+build/
 *.bin
-main
+*.o
+*.a
+*.so
+
+# Local tests
+tests/
