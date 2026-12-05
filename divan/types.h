@@ -27,11 +27,11 @@ typedef enum {
 } WaveType;
 
 typedef enum {
-  N_WHOLE,
-  N_HALF,
-  N_QUARTER,
-  N_EIGHT,
-  N_SIXTEENTH,
+  N_WHOLE = 1,
+  N_HALF = 2,
+  N_QUARTER = 4,
+  N_EIGHT = 8,
+  N_SIXTEENTH = 16,
 } NoteDuration;
 
 typedef struct {
