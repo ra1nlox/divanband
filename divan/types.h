@@ -39,12 +39,6 @@ typedef struct {
   uint8_t D;
 } TimeSignature;
 
-typedef enum {
-  EVENT_NOTE,
-  EVENT_CHORD,
-  EVENT_PAUSE
-} EventType;
-
 typedef struct {
   uint8_t *items;
   size_t count;
@@ -61,24 +55,7 @@ typedef struct {
 } Note;
 
 typedef struct {
-  Note* items;
-  size_t count;
-  size_t capacity;
-
-  uint8_t duration;
-} Chord;
-
-typedef struct {
-    EventType type;
-
-    union {
-        Note note;
-        Chord chord;
-    };
-} TrackEvent;
-
-typedef struct {
-  TrackEvent *events;
+  Samples *items;
   size_t count;
   size_t capacity;
 } Track;
