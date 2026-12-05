@@ -2,7 +2,7 @@ CompileFlags:
   Add: [
        -xc,
        -std=c23,
-       "-Idivan",
+       "-Iinclude",
        "-Ithirdparty"
        ]
   Compiler: gcc

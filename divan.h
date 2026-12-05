@@ -6,7 +6,7 @@
 #include "thirdparty/nob.h"
 
 // PARTS OF DIVAN
-#include "divan/types.h"
+#include "include/types.h"
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846

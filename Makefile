@@ -20,7 +20,7 @@ install: build
 	cp $(BUILD_FOLDER)/libdivan.a $(INSTALL_PREFIX)/lib/
 	cp $(BUILD_FOLDER)/libdivan.so $(INSTALL_PREFIX)/lib/
 	cp divan.h $(INSTALL_PREFIX)/include
-	cp -r divan $(INSTALL_PREFIX)/include
+	cp -r include $(INSTALL_PREFIX)/include
 
 clean:
 	rm -r $(BUILD_FOLDER)
