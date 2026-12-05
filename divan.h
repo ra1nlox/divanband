@@ -3,7 +3,7 @@
 #include <math.h>
 
 #define NOB_IMPLEMENTATION
-#include "divan/nob.h"
+#include "thirdparty/nob.h"
 
 // PARTS OF DIVAN
 #include "divan/types.h"
@@ -12,24 +12,34 @@
 #define M_PI 3.14159265358979323846
 #endif
 
+// DEFINITIONS
+// Definitions are sorted from low-level to high-level of abstraction. Preferably use the highest level of abstraction. Using low-level methods can be tricky.
+
 // Note methods
 
 Note get_note(NoteName name, uint8_t octave, NoteDuration duration, double volume);
-int get_note_value(NoteDuration duration);
+
+void parse_note(char *note);
+void parse_chord(char *chord);
 
 // Wave methods
 
+Samples generate_pause(SongInfo info, NoteDuration duration);
 Samples generate_sine(SongInfo info, Note note);
 Samples generate_square(SongInfo info, Note note);
 Samples generate_triangle(SongInfo info, Note note);
 Samples generate_sawtooth(SongInfo info, Note note);
-Samples generate_noise(SongInfo info, Note note);
-
-float generate_note_wave(Note note, WaveType wave_type);
-float generate_chord_wave(Chord chord, WaveType wave_type);
-
+Samples generate_noise(SongInfo info, double amplitude, NoteDuration duration);
 
 // Track methods
+
+void track_add(Track *track, const char *str, WaveType type);
+void track_pad_left(Track *track, uint32_t beats);
+void track_pad_right(Track *track, uint32_t beats);
+
+// Song methods
+
+void song_add(Song *song, Track track);
 
 // File methods
 
@@ -39,6 +49,8 @@ void write_wav_header(FILE *file, WavHeader *header);
 void write_wav_song(FILE *file, Song *song);
 
 #ifdef DIVAN_IMPLEMENTATION
+
+// Note methods
 
 Note get_note(NoteName name, uint8_t octave, NoteDuration duration, double volume) {
   Note note = {.name = name, .octave = octave, .duration = duration, .amplitude = 127.0 * volume / 100.0};
@@ -85,11 +97,25 @@ Note get_note(NoteName name, uint8_t octave, NoteDuration duration, double volum
   return note;
 }
 
+// Wave methods
+
+Samples generate_pause(SongInfo info, NoteDuration duration) {
+  Samples samples = {0};
+
+  double secs = (60.0/info.bpm) * ( (double) info.sig.D / duration);
+  size_t total_samples = secs * info.sample_rate;
+
+  for (size_t i = 0; i < total_samples; i++) {
+    // 128 amplitude is the middle of 0-255 range, since it should be just silence
+    da_append(&samples, (uint8_t)128.0);
+  }
+  return samples;
+}
+
 Samples generate_sine(SongInfo info, Note note) {
   Samples samples = {0};
-  int x = get_note_value(note.duration);
 
-  double secs = (60.0/info.bpm) * ( (double) info.sig.D / x);
+  double secs = (60.0/info.bpm) * ( (double) info.sig.D / note.duration);
   size_t total_samples = secs * info.sample_rate;
 
   for (size_t i = 0; i < total_samples; i++) {
@@ -101,9 +127,8 @@ Samples generate_sine(SongInfo info, Note note) {
 
 Samples generate_square(SongInfo info, Note note) {
   Samples samples = {0};
-  int x = get_note_value(note.duration);
 
-  double secs = (60.0/info.bpm) * ( (double) info.sig.D / x);
+  double secs = (60.0/info.bpm) * ( (double) info.sig.D / note.duration);
   size_t total_samples = (size_t) secs * info.sample_rate;
 
   for (size_t i = 0; i < total_samples; i++) {
@@ -119,9 +144,8 @@ Samples generate_square(SongInfo info, Note note) {
 
 Samples generate_triangle(SongInfo info, Note note) {
   Samples samples = {0};
-  int x = get_note_value(note.duration);
 
-  double secs = (60.0/info.bpm) * ( (double) info.sig.D / x);
+  double secs = (60.0/info.bpm) * ( (double) info.sig.D / note.duration);
   size_t total_samples = (size_t) secs * info.sample_rate;
 
   for (size_t i = 0; i < total_samples; i++) {
@@ -134,37 +158,32 @@ Samples generate_triangle(SongInfo info, Note note) {
 
 Samples generate_sawtooth(SongInfo info, Note note) {
   Samples samples = {0};
-  int x = get_note_value(note.duration);
 
-  uint8_t increment = note.amplitude * note.frequency / 1000;
-
-  double secs = (60.0/info.bpm) * ( (double) info.sig.D / x);
+  double secs = (60.0/info.bpm) * ( (double) info.sig.D / note.duration);
   size_t total_samples = (size_t) secs * info.sample_rate;
 
   for (size_t i = 0; i < total_samples; i++) {
-    double time = (double)i / info.sample_rate;
-    uint8_t sample = (uint8_t)(128.0 + note.amplitude * asin(sin(2.0 * M_PI * note.frequency * time)));
+    uint8_t sample = (uint8_t) note.amplitude * (2.0 * fmod((double) i * note.frequency / info.sample_rate, 1.0)) - 1;
     da_append(&samples, sample);
   }
   return samples;
 }
 
-Samples generate_noise(SongInfo info, Note note);
+Samples generate_noise(SongInfo info, double amplitude, NoteDuration duration) {
+  Samples samples = {0};
+  amplitude = 127.0 * amplitude / 100;
 
-int get_note_value(NoteDuration duration) {
-  switch (duration) {
-    case N_WHOLE:
-      return 1;
-    case N_HALF:
-      return 2;
-    case N_QUARTER:
-      return 4;
-    case N_EIGHT:
-      return 8;
-    case N_SIXTEENTH:
-      return 16;
+  double secs = (60.0/info.bpm) * ( (double) info.sig.D / duration);
+  size_t total_samples = (size_t) secs * info.sample_rate;
+
+  for (size_t i = 0; i < total_samples; i++) {
+    uint8_t sample = (uint8_t) (rand() % (int) ((2 * amplitude + 1) - amplitude));
+    da_append(&samples, sample);
   }
+  return samples;
 }
+
+// Test purposes
 
 void write_note(FILE* f, float note, float volume, float secs) {
   size_t total_samples = secs * 44100;
@@ -198,6 +217,8 @@ void write_chord(FILE *f, size_t count, float notes[], float volume, float secs)
       fwrite(&sample, sizeof(uint8_t), 1, f);
   }
 }
+
+// File methods
 
 WavHeader create_wav_header(Song *song) {
   WavHeader header = {0};
