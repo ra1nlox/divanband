@@ -1,3 +1,8 @@
 CompileFlags:
-  Add: [-xc, -std=c23, -D_POSIX_C_SOURCE=200809L]
+  Add: [
+       -xc,
+       -std=c23,
+       "-Idivan",
+       "-Ithirdparty"
+       ]
   Compiler: gcc
