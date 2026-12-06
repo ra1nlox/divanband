@@ -1,5 +1,5 @@
 CC ?= gcc
-CFLAGS ?= -Wall -Wextra -Wpedantic
+CFLAGS ?= -Wall -Wextra -Wpedantic -std=gnu23
 INSTALL_PREFIX ?= $(HOME)/opt/divan
 BUILD_FOLDER ?= build
 
