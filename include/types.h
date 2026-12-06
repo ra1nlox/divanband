@@ -15,7 +15,8 @@ typedef enum {
   NOTE_GS,
   NOTE_A,
   NOTE_AS,
-  NOTE_B
+  NOTE_B,
+  NOTE_P
 } NoteName;
 
 typedef enum {
@@ -53,6 +54,12 @@ typedef struct {
   NoteDuration duration;
   double amplitude;
 } Note;
+
+typedef struct {
+  Note *items;
+  size_t count;
+  size_t capacity;
+} Chord;
 
 typedef struct {
   Samples *items;
