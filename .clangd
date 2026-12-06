@@ -1,7 +1,7 @@
 CompileFlags:
   Add: [
        -xc,
-       -std=c23,
+       -std=gnu23,
        "-Iinclude",
        "-Ithirdparty"
        ]
